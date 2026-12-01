@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: clippulse-video-workbench
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    healthCheckPath: /api/health

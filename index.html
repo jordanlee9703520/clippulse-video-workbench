@@ -1456,16 +1456,46 @@ select:focus,input[type="text"]:focus,textarea:focus{
   box-shadow:0 0 16px rgba(34,211,238,0.24);
 }
 
-/* 链接识别区 */
+/* 链接识别区（直连 + 批量队列） */
 .linkbox{
   background:rgba(10,16,34,0.72)!important;backdrop-filter:blur(16px)!important;
-  border:1px solid rgba(56,189,248,0.18)!important;border-radius:12px!important;
-  padding:12px!important;margin-top:12px!important;box-shadow:0 6px 22px rgba(2,6,23,0.45)!important;
+  border:1px solid rgba(56,189,248,0.2)!important;border-radius:14px!important;
+  padding:14px!important;margin-top:12px!important;box-shadow:0 6px 22px rgba(2,6,23,0.45)!important;
 }
+.lk-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .lk-tag{
   background:rgba(34,211,238,0.12)!important;color:#67e8f9!important;
   border:1px solid rgba(34,211,238,0.3)!important;border-radius:7px!important;
+  padding:2px 8px!important;font-family:var(--mono)!important;font-size:11px!important;font-weight:600!important;
 }
+.v2-api-badge{
+  font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:500;
+  background:rgba(148,163,184,0.12);color:#94a3b8;border:1px solid rgba(148,163,184,0.25);
+}
+.v2-api-badge.ok{background:rgba(16,185,129,0.14);color:#6ee7b7;border-color:rgba(52,211,153,0.4)}
+.v2-api-badge.lite{background:rgba(56,189,248,0.12);color:#7dd3fc;border-color:rgba(56,189,248,0.32)}
+.v2-lk-multi{display:flex!important;align-items:stretch!important;gap:8px!important}
+.v2-lk-multi textarea{flex:1;min-height:58px!important;padding:9px 12px!important;font-size:12.5px!important;line-height:1.5!important;resize:vertical}
+.v2-lk-foot{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px}
+.v2-api-row{display:flex;gap:6px;margin-top:6px;align-items:center}
+.v2-api-row input{flex:1;min-width:210px;padding:6px 10px!important;font-size:12px!important}
+.v2-lq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 8px;font-size:13px;color:#f1f5f9}
+.v2-lq-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.v2-lq-item{
+  display:grid;grid-template-columns:22px 66px minmax(0,1fr) auto;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:9px;font-size:12px;
+  background:rgba(6,11,26,0.82);border:1px solid rgba(56,189,248,0.16);color:#cbd5e1;
+}
+.v2-lq-item.ok{border-color:rgba(52,211,153,0.4);background:rgba(16,185,129,0.09)}
+.v2-lq-item.err{border-color:rgba(251,113,133,0.38);background:rgba(244,63,94,0.09)}
+.v2-lq-item.run{border-color:rgba(34,211,238,0.45);background:rgba(34,211,238,0.08)}
+.v2-lq-idx{font-family:var(--mono);color:#67e8f9;font-weight:600;text-align:center}
+.v2-lq-plat{font-size:11px;padding:1px 6px;border-radius:5px;background:rgba(139,92,246,0.2);color:#ddd6fe;text-align:center;font-weight:600}
+.v2-lq-url{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e2e8f0}
+.v2-lq-msg{font-size:11.5px;white-space:nowrap;color:#94a3b8}
+.v2-lq-item.ok .v2-lq-msg{color:#6ee7b7}
+.v2-lq-item.err .v2-lq-msg{color:#fda4af}
+.v2-lq-item.run .v2-lq-msg{color:#67e8f9}
 
 /* 未来感按钮体系 */
 .btn{
@@ -1817,18 +1847,30 @@ details.ap summary,details.more summary{color:#f1f5f9!important}
         <button type="button" class="v2-pre-btn" data-preset="cn_good">国内优质样片</button>
       </div>
       <div class="linkbox" id="linkBox">
-        <div class="lk-row">
-          <span class="lk-tag">LINK</span>
-          <input type="text" id="vLink" aria-label="粘贴视频分享链接" placeholder="粘贴短视频分享链接，直接在本页解析并诊断" autocomplete="off">
-          <button class="btn" type="button" id="btnLink">识别</button>
+        <div class="lk-top-row">
+          <span class="lk-tag">DIRECT LINK · 批量直连</span>
+          <span class="v2-api-badge" id="v2ApiBadge">检测解析服务…</span>
+        </div>
+        <div class="lk-row v2-lk-multi">
+          <textarea id="vLink" rows="2" aria-label="粘贴一条或多条视频链接（每行一条）" placeholder="粘贴 1–20 条 TikTok / 抖音链接（含短链）或 MP4 直链，每行一条，免录屏直接解析诊断" autocomplete="off"></textarea>
+          <button class="btn primary" type="button" id="btnLink">直连解析</button>
         </div>
         <div class="lk-out hidden" id="linkOut"></div>
-        <details class="lk-imp">
-          <summary class="muted">导入已有诊断包（.json）</summary>
-          <label class="link" for="vPack">选择诊断包文件</label>
-          <input type="file" id="vPack" accept=".json,application/json" class="vh">
-          <span class="muted" id="packMsg"></span>
-        </details>
+        <div class="v2-lk-foot">
+          <details class="lk-imp">
+            <summary class="muted">导入已有诊断包（.json）</summary>
+            <label class="link" for="vPack">选择诊断包文件</label>
+            <input type="file" id="vPack" accept=".json,application/json" class="vh">
+            <span class="muted" id="packMsg"></span>
+          </details>
+          <details class="lk-imp" id="v2ApiCfg">
+            <summary class="muted">解析服务地址配置</summary>
+            <div class="v2-api-row">
+              <input type="text" id="v2ApiInput" aria-label="自定义后端解析服务地址" placeholder="例：https://your-resolver.onrender.com">
+              <button class="btn" type="button" id="v2ApiSave" style="min-height:32px;font-size:12px;padding:0 10px">保存并测试</button>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </div>
@@ -3882,11 +3924,17 @@ function renderBench(ctx,S){
 var lastBench=null;
 
 
-/* ================= 分享链接：页内直接诊断 ================= */
+/* ================= 直连链接解析与批量队列（免录屏） ================= */
 var LINK_PLAT=[
   {k:'douyin',n:'抖音',re:/https?:\/\/(?:v\.douyin\.com|(?:www\.|m\.)?douyin\.com|(?:www\.)?iesdouyin\.com)\/[^\s<>"'，。！、）)】]*/i},
-  {k:'tiktok',n:'TikTok',re:/https?:\/\/(?:vm\.|vt\.|www\.|m\.)?tiktok\.com\/[^\s<>"'，。！、）)】]*/i}
+  {k:'tiktok',n:'TikTok',re:/https?:\/\/(?:vm\.|vt\.|www\.|m\.)?tiktok\.com\/[^\s<>"'，。！、）)】]*/i},
+  {k:'direct',n:'视频直链',re:/https?:\/\/[^\s<>"'，。！、）)】]+\.(?:mp4|mov|webm|m4v)(?:\?[^\s<>"'，。！、）)】]*)?/i}
 ];
+var API_KEY='clippulse_resolver_api_v1';
+var API_STATE={base:'',ok:false};
+var LK={p:null,rec:null};
+
+function stopRec(){ /* 兼容旧调用，已移除录屏流程 */ }
 function linkId(url){
   var m=url.match(/[?&](?:modal_id|model_id|vid|item_id)=(\d{15,20})/)||url.match(/\/(?:video|share\/video|note|share\/note|player\/v1|embed\/v2|embed)\/(\d{15,20})/);
   return m?m[1]:null;
@@ -3902,272 +3950,269 @@ function cleanCaption(text,url){
      .replace(/【[^】]{0,40}的作品】/g,' ')
      .replace(/(^|\s)[A-Za-z0-9]{1,5}[:：]\/(?=\s|$)/g,' ')
      .replace(/(^|\s)\d{2}\/\d{2}(?=\s|$)/g,' ')
-     .replace(/(^|\s)[A-Za-z]@[A-Za-z0-9]\.[A-Za-z]{1,3}(?=\s|$)/g,' ')
      .replace(/Check out [^!]{0,60}'s video!?/gi,' ')
      .replace(/#TikTok\b/g,' ')
-     .replace(/(^|\s)复制(?=\s|$)/g,' ');
-  // @账号 是站内提及，不是站外导流，去掉以免误报
-  t=t.replace(/(^|\s)@[^\s#@]+(?:\s+[A-Z][a-z]+)*/g,'$1');
+     .replace(/(^|\s)复制(?=\s|$)/g,' ')
+     .replace(/(^|\s)@[^\s#@]+(?:\s+[A-Z][a-z]+)*/g,'$1');
   return t.replace(/\s{2,}/g,' ').trim();
 }
 function parseShare(text){
-  text=String(text||'');
+  text=String(text||'').trim();
   for(var i=0;i<LINK_PLAT.length;i++){
     var m=text.match(LINK_PLAT[i].re); if(!m) continue;
     var url=m[0].replace(/[\/.,;]+$/,''), id=linkId(url);
-    return {plat:LINK_PLAT[i],url:url,id:id,short:!id,caption:cleanCaption(text,m[0])};
+    return {plat:LINK_PLAT[i],url:url,id:id,short:(LINK_PLAT[i].k!=='direct'&&!id),caption:cleanCaption(text,m[0])};
   }
   if(/https?:\/\//i.test(text)) return {err:'other'};
   if(/抖音|douyin|tiktok|口令|复制打开/i.test(text)) return {err:'token'};
   return {err:'none'};
 }
-function embedSrc(p){
-  return p.plat.k==='tiktok'
-    ? 'https://www.tiktok.com/player/v1/'+p.id+'?controls=1&progress_bar=1&play_button=1&volume_control=1&fullscreen_button=0&timestamp=1&loop=0&autoplay=0&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0'
-    : 'https://open.douyin.com/player/video?vid='+p.id+'&autoplay=0';
+function parseBatchInput(raw){
+  var lines=String(raw||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  var out=[], seen={};
+  lines.forEach(function(ln){
+    var p=parseShare(ln);
+    if(p&&!p.err){
+      if(!seen[p.url]){ seen[p.url]=1; out.push(p); }
+    }
+  });
+  return out.slice(0,20);
 }
-var LK={p:null,rec:null};
-function lkStatus(h,cls){ var s=$('lkStat'); if(s){ s.className='lk-stat'+(cls?' '+cls:''); s.innerHTML=h; } }
 
-/* 用发布文案先做一次初检（不需要视频） */
+/* ---------- 探测后端解析服务 ---------- */
+function setApiBadge(ok,label){
+  var b=$('v2ApiBadge'); if(!b) return;
+  b.className='v2-api-badge '+(ok?'ok':'lite');
+  b.textContent=label;
+}
+function checkApiHealth(base){
+  var url=(base?base.replace(/\/+$/,''):'')+'/api/health';
+  return fetch(url,{method:'GET'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(j&&j.ok){
+      API_STATE={base:base?base.replace(/\/+$/,''):'',ok:true};
+      setApiBadge(true,'直连解析引擎已就绪');
+      return true;
+    }
+    return false;
+  }).catch(function(){ return false; });
+}
+(function initApiProbe(){
+  var saved='';
+  try{ saved=localStorage.getItem(API_KEY)||''; }catch(e){}
+  if($('v2ApiInput')&&saved) $('v2ApiInput').value=saved;
+  checkApiHealth(saved).then(function(ok){
+    if(ok) return;
+    if(saved){
+      checkApiHealth('').then(function(ok2){
+        if(!ok2) setApiBadge(false,'纯前端模式 · 支持直链/TikTok');
+      });
+    } else {
+      setApiBadge(false,'纯前端模式 · 支持直链/TikTok');
+    }
+  });
+  if($('v2ApiSave')){
+    $('v2ApiSave').addEventListener('click',function(){
+      var v=($('v2ApiInput').value||'').trim().replace(/\/+$/,'');
+      try{ localStorage.setItem(API_KEY,v); }catch(e){}
+      setApiBadge(false,'正在测试连接…');
+      checkApiHealth(v).then(function(ok){
+        if(!ok) setApiBadge(false,'未连通 · 已回退纯前端模式');
+      });
+    });
+  }
+})();
+
+/* ---------- 文案初检（兜底） ---------- */
 function captionCheck(p){
   resetState(true);
-  A={name:p.plat.n+' 链接 · '+(p.id||'短链接'),fromLink:{platform:p.plat.k,id:p.id||'',url:p.url}};
-  $('vName').value=p.caption.slice(0,40)||A.name;
-  $('vOcr').value='— [发布文案] '+p.caption;
+  A={name:p.plat.n+' · '+(p.id||'链接'),fromLink:{platform:p.plat.k,id:p.id||'',url:p.url}};
+  $('vName').value=(p.caption||'').slice(0,40)||A.name;
+  if($('vCaption')&&p.caption) $('vCaption').value=p.caption;
+  $('vOcr').value=p.caption?('— [发布文案] '+p.caption):'';
   showAna(false); pipeInit();
-  STEPS.forEach(function(s){ if(s.k!=='infer') pipeSet(s.k,'skip',s.k==='ocr'?'已把发布文案放入“画面文字”':'仅文案初检，点上方「录制并完整诊断」后自动测量'); });
+  STEPS.forEach(function(s){ if(s.k!=='infer') pipeSet(s.k,'skip',s.k==='ocr'?'已提取发布文案':'未拉取到视频流，已基于文案完成初检'); });
   inferAll(); setFacts(); pipeSet('infer','ok','已按文案推断');
-  $('dropMeta').textContent='链接 · '+p.plat.n+' '+(p.id||'')+' · 文案初检';
+  $('dropMeta').textContent='链接 · '+p.plat.n+' · 文案初检';
   run(true);
 }
 
-$('btnLink').addEventListener('click',function(){
-  var p=parseShare($('vLink').value), out=$('linkOut'), h='';
-  stopRec(true);
+/* ---------- 队列 UI 渲染 ---------- */
+function renderLinkQueue(rows, summary){
+  var out=$('linkOut'); if(!out) return;
   out.classList.remove('hidden');
-  if(p.err){
-    h=p.err==='token'?'<b>只识别到口令，没有链接。</b>口令只能在 App 里打开。请在 App 里点 <b>分享 → 复制链接</b>，把带 <span class="url">https://</span> 的整段文字粘进来。'
-     :p.err==='other'?'<b>暂只支持抖音和 TikTok 的链接。</b>其他平台请先把视频下载下来，再拖进上方区域。'
-     :'没有找到链接。请粘贴抖音或 TikTok 的分享文字。';
-    out.innerHTML=h; LK.p=null; return;
+  var h='<div class="v2-lq-head"><b>直连解析队列（'+rows.length+' 条）</b><span class="muted">'+esc(summary||'')+'</span></div>';
+  h+='<ul class="v2-lq-list">'+rows.map(function(r,i){
+    var stCls=r.st==='ok'?'ok':r.st==='err'?'err':r.st==='run'?'run':'wait';
+    return '<li class="v2-lq-item '+stCls+'">'+
+      '<span class="v2-lq-idx">'+(i+1)+'</span>'+
+      '<span class="v2-lq-plat">'+esc(r.plat)+'</span>'+
+      '<span class="v2-lq-url" title="'+esc(r.url)+'">'+esc(r.title||r.url)+'</span>'+
+      '<span class="v2-lq-msg">'+esc(r.msg)+'</span>'+
+    '</li>';
+  }).join('')+'</ul>';
+  out.innerHTML=h;
+}
+
+/* ---------- 通过后端直连拉取视频文件 ---------- */
+async function fetchVideoFile(mediaUrl, filename, fallbackTitle){
+  var r=await fetch(mediaUrl);
+  if(!r.ok) throw new Error('视频流下载失败（HTTP '+r.status+'）');
+  var blob=await r.blob();
+  if(!blob||blob.size<1024) throw new Error('拉取到的视频内容为空');
+  var f=new File([blob], filename||'video.mp4', {type:blob.type&&blob.type.indexOf('video/')===0?blob.type:'video/mp4'});
+  f._linkTitle=fallbackTitle||'';
+  return f;
+}
+
+/* ---------- 纯前端模式：TikTok 公开解析 / 直链 MP4 拉取 ---------- */
+async function resolveClientOnly(item){
+  if(item.plat.k==='direct'){
+    var f=await fetchVideoFile(item.url, (item.url.split('/').pop()||'video.mp4').split('?')[0], item.caption);
+    return {file:f, title:item.caption||f.name};
   }
-  LK.p=p;
-  h='<div class="lk-head"><span class="plat">'+p.plat.n+'</span><span class="url">'+esc(p.url)+'</span></div>';
-  if(p.caption) h+='<p class="lk-cap"><span class="muted">发布文案</span> '+esc(p.caption)+'</p>';
-  if(p.short){
-    h+='<p class="warn" style="margin:8px 0 4px">这是短链接，网页拿不到视频编号，需要多做一步：</p>'
-     +'<ol><li><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">在新标签页打开这个链接</a></li>'
-     +'<li>复制浏览器地址栏里带 <span class="url">/video/数字</span> 的地址，粘回上面的输入框</li></ol>'
-     +(p.caption?'<p class="muted" style="margin:0">已先用发布文案做了初检，结果在下方报告。</p>':'');
-    out.innerHTML=h;
-    if(p.caption) captionCheck(p);
+  if(item.plat.k==='tiktok'){
+    var fd=new URLSearchParams(); fd.set('url',item.url); fd.set('hd','1');
+    var r=await fetch('https://www.tikwm.com/api/',{method:'POST',body:fd});
+    if(r.ok){
+      var j=await r.json();
+      if(j&&j.code===0&&j.data&&(j.data.hdplay||j.data.play)){
+        var play=j.data.hdplay||j.data.play;
+        var title=cleanCaption(j.data.title||item.caption||'','');
+        var f=await fetchVideoFile(play, 'tiktok_'+(j.data.id||Date.now())+'.mp4', title);
+        return {file:f, title:title};
+      }
+    }
+    throw new Error('需配置解析后端以绕过浏览器跨域限制');
+  }
+  throw new Error('抖音视频需配置解析后端以直连拉流');
+}
+
+/* ---------- 入口：单条 / 批量直连解析 ---------- */
+async function runLinkResolve(){
+  var raw=($('vLink').value||'').trim(), out=$('linkOut');
+  if(!raw){
+    out.classList.remove('hidden');
+    out.innerHTML='<p class="muted" style="margin:0">请粘贴 1–20 条 TikTok、抖音链接（含短链）或 MP4 视频直链，每行一条。</p>';
     return;
   }
-  h+='<div class="lk-grid"><div class="lk-frame" id="lkFrame"><iframe id="lkPlayer" src="'+esc(embedSrc(p))+'" title="'+p.plat.n+' 视频" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="unsafe-url"></iframe></div>'
-   +'<div class="lk-side">'
-   +'<p class="lk-h"><b>01</b> 文案初检</p><p class="muted" id="lkCapNote">'+(p.caption?'已用分享文字里的发布文案做了初检，结果在下方报告。':'只粘了链接，没有发布文案，这一步跳过。')+'</p>'
-   +'<p class="lk-h"><b>02</b> 完整诊断</p><p class="muted">点下面的按钮后，浏览器会让你选择共享内容：选 <b>此标签页</b>，并打开 <b>同时共享标签页音频</b>。TikTok 会自动从头播放；抖音需要你点一下播放器。<b>播完自动停止录制</b>（读播放器进度、素材库时长，或识别到画面停住且无声），不用等固定时长，也不用手动点结束。录完自动分析画面动态、声音、口播和画面文字，报告和上传视频一样完整。视频不上传，只在你的浏览器里分析。</p>'
-   +'<div class="acts"><button class="btn primary" type="button" id="btnRec">录制并完整诊断</button><button class="btn hidden" type="button" id="btnRecStop">提前结束并分析</button></div>'
-   +'<p class="lk-stat" id="lkStat"></p>'
-   +'<p class="muted lk-fb">播放器显示不可用（私密视频或地区限制），或浏览器不支持录制时：在 App 里“保存本地”或录屏，把视频拖进上方区域即可。</p>'
-   +'</div></div>';
-  out.innerHTML=h;
-  $('btnRec').addEventListener('click',startRec);
-  $('btnRecStop').addEventListener('click',function(){ if(LK.rec) LK.rec.why='manual'; stopRec(false);});
-  if(p.caption) captionCheck(p);
-  else if(p.plat.k==='tiktok') fetchOembed(p);
-});
-$('vLink').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('btnLink').click();}});
-$('vLink').addEventListener('paste',function(){setTimeout(function(){$('btnLink').click();},0);});
-
-/* TikTok 官方 oEmbed（允许跨域）：取到标题时补做文案初检 */
-function fetchOembed(p){
-  if(!window.fetch) return;
-  fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(p.url)).then(function(r){return r.ok?r.json():null;}).then(function(j){
-    if(!j||LK.p!==p||!j.title) return;
-    p.caption=cleanCaption(j.title,''); if(!p.caption) return;
-    var n=$('lkCapNote'); if(n) n.textContent='已从 TikTok 官方接口取到发布文案并做了初检，结果在下方报告。';
-    captionCheck(p);
-  }).catch(function(){});
-}
-
-/* ---------- 页内录制：getDisplayMedia + MediaRecorder；自动识别视频结束 ---------- */
-var REC_MAX=300, REC_TICK=250;
-function recSupported(){ return !!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder); }
-function tkSend(type,value){ var f=$('lkPlayer'); if(f&&f.contentWindow) try{ f.contentWindow.postMessage({type:type,value:value,'x-tiktok-player':true},'*'); }catch(x){} }
-window.addEventListener('message',function(e){
-  var d=e.data, R=LK.rec; if(!R||!d||typeof d!=='object'||!d['x-tiktok-player']) return;
-  if(d.type==='onCurrentTime'&&d.value&&isFinite(d.value.duration)){ R.dur=d.value.duration; R.cur=d.value.currentTime; }
-  if(d.type==='onStateChange'&&d.value===0&&R.act>=1) R.tkEnded=true;
-  if(d.type==='onPlayerError') lkStatus('播放器报错，这条视频可能不能嵌入播放。请在 App 里保存视频后拖进上方区域。','err');
-});
-
-/* 结束判定（纯函数，便于测试）
-   s: el 已录秒数 / act 累计“有画面变化或有声音”的秒数 / since 开始播放的时刻 / quiet 连续“画面静止且无声”的秒数
-      hint 素材库里同 ID 视频的时长 / tkDur,tkCur TikTok 播放器上报的时长与进度 / tkEnded 播放器报告已播完 / hasAudio / max
-   返回 '' 表示继续录；否则返回结束原因 */
-function recEndCheck(s){
-  var max=s.max||REC_MAX;
-  if(s.el>=max) return 'cap';
-  if(s.tkEnded) return 'player';
-  if(s.tkDur&&s.tkCur>=s.tkDur-0.3&&s.act>=1) return 'player';
-  var ran=s.since==null?0:s.el-s.since;
-  if(s.hint&&s.since!=null&&ran>=s.hint+2.5) return 'hint';
-  if((s.act||0)<2.5) return '';
-  var need=s.hasAudio?3:4;
-  if(s.hint&&s.since!=null&&ran<s.hint-2) need=8;   // 离预计结束还早：允许中途短暂停顿
-  return (s.quiet||0)>=need?'quiet':'';
-}
-var REC_WHY={cap:'达到 '+REC_MAX/60+' 分钟上限',player:'播放器报告已播完',hint:'按素材库里这条视频的时长',quiet:'画面停止且没有声音',manual:'你点了提前结束',track:'共享已停止'};
-
-/* 从录制流里取画面差与音量 */
-function recProbe(R){
-  var v=document.createElement('video'); v.muted=true; v.playsInline=true; v.srcObject=R.stream;
-  try{ var pp=v.play(); if(pp&&pp.catch) pp.catch(function(){}); }catch(x){}
-  var cv=document.createElement('canvas'), cx=cv.getContext&&cv.getContext('2d',{willReadFrequently:true});
-  var P={v:v,cv:cv,cx:cx,prev:null,an:null,buf:null,ac:null};
-  if(R.stream.getAudioTracks().length){
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      P.ac=new AC(); var src=P.ac.createMediaStreamSource(R.stream);
-      P.an=P.ac.createAnalyser(); P.an.fftSize=1024; src.connect(P.an); // 不接到扬声器，避免回声
-      P.buf=new Float32Array(P.an.fftSize);
-    }catch(x){ P.an=null; }
+  var items=parseBatchInput(raw);
+  if(!items.length){
+    var p=parseShare(raw);
+    out.classList.remove('hidden');
+    out.innerHTML=p.err==='token'
+      ?'<b>只识别到口令，没有链接。</b>请在 App 中点击 <b>分享 → 复制链接</b>，粘贴带 https:// 的文本。'
+      :'<b>未识别到支持的视频链接。</b>请粘贴 TikTok / 抖音分享链接，或以 .mp4 / .mov 结尾的视频直链。';
+    return;
   }
-  return P;
-}
-function recSample(R){
-  var P=R.probe, out={diff:null,rms:null};
-  if(P.an){ try{ P.an.getFloatTimeDomainData(P.buf); var s=0; for(var i=0;i<P.buf.length;i++) s+=P.buf[i]*P.buf[i]; out.rms=Math.sqrt(s/P.buf.length); }catch(x){} }
-  var v=P.v, vw=v.videoWidth, vh=v.videoHeight;
-  if(P.cx&&vw&&vh){
-    var sx=0,sy=0,sw=vw,sh=vh;
-    if(!R.cropped){ // 没能裁到播放器时，只看播放器所在区域，避免页面上的计时文字干扰
-      var f=$('lkFrame'), r=f&&f.getBoundingClientRect(), iw=window.innerWidth||vw, ih=window.innerHeight||vh;
-      if(r&&r.width>20){ sx=Math.max(0,r.left/iw*vw); sy=Math.max(0,r.top/ih*vh); sw=Math.min(vw-sx,r.width/iw*vw); sh=Math.min(vh-sy,r.height/ih*vh); }
+
+  var rows=items.map(function(it){
+    return {plat:it.plat.n,url:it.url,title:it.caption?it.caption.slice(0,36):'',st:'wait',msg:'等待解析…'};
+  });
+  renderLinkQueue(rows, API_STATE.ok?'正在通过直连引擎批量解析（免录屏）…':'正在尝试免录屏直连拉取…');
+
+  var files=[];
+  var firstCaptionFallback=null;
+
+  if(API_STATE.ok){
+    try{
+      rows.forEach(function(r){ r.st='run'; r.msg='服务端解析中…'; });
+      renderLinkQueue(rows,'并发解析链接元数据与视频流…');
+      var resp=await fetch(API_STATE.base+'/api/resolve',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({urls:items.map(function(x){return x.url;})})
+      });
+      if(!resp.ok) throw new Error('解析服务返回 HTTP '+resp.status);
+      var data=await resp.json();
+      var resList=data.items||[];
+      for(var i=0;i<resList.length;i++){
+        var it=resList[i], row=rows[i];
+        if(!it||!it.ok){
+          row.st='err'; row.msg=(it&&it.error)||'解析失败';
+          renderLinkQueue(rows,'已处理 '+(i+1)+' / '+rows.length);
+          continue;
+        }
+        row.title=(it.title||row.title||it.url).slice(0,48);
+        row.st='run'; row.msg='正在拉取视频流…';
+        renderLinkQueue(rows,'拉取第 '+(i+1)+' / '+rows.length+' 条视频流…');
+        try{
+          var mediaUrl=it.media_url;
+          if(mediaUrl.indexOf('http')!==0) mediaUrl=API_STATE.base+mediaUrl;
+          var f=await fetchVideoFile(mediaUrl, (it.platform||'video')+'_'+(it.id||i+1)+'.mp4', it.title||items[i].caption);
+          files.push(f);
+          row.st='ok'; row.msg='已就绪（免录屏）';
+        }catch(dlErr){
+          row.st='err'; row.msg=dlErr.message||'拉取失败';
+        }
+        renderLinkQueue(rows,'已就绪 '+files.length+' / '+rows.length+' 条');
+      }
+    }catch(apiErr){
+      rows.forEach(function(r){ if(r.st!=='ok'){ r.st='err'; r.msg=apiErr.message||'后端连接失败'; } });
+      renderLinkQueue(rows,'解析服务异常，请检查服务地址');
     }
-    var W=48, H=Math.max(16,Math.round(48*sh/Math.max(1,sw)));
-    if(P.cv.width!==W||P.cv.height!==H){ P.cv.width=W; P.cv.height=H; P.prev=null; }
-    try{
-      P.cx.drawImage(v,sx,sy,sw,sh,0,0,W,H);
-      var d=P.cx.getImageData(0,0,W,H).data, g=new Uint8Array(W*H), t=0;
-      for(var j=0,k=0;j<d.length;j+=4,k++){ g[k]=(d[j]*3+d[j+1]*6+d[j+2])/10; if(P.prev) t+=Math.abs(g[k]-P.prev[k]); }
-      if(P.prev) out.diff=t/g.length; P.prev=g;
-    }catch(x){}
+  } else {
+    for(var j=0;j<items.length;j++){
+      var cur=items[j], rj=rows[j];
+      rj.st='run'; rj.msg='直连拉取中…';
+      renderLinkQueue(rows,'处理第 '+(j+1)+' / '+items.length+' 条…');
+      try{
+        var got=await resolveClientOnly(cur);
+        if(got.title) rj.title=got.title.slice(0,48);
+        files.push(got.file);
+        rj.st='ok'; rj.msg='已就绪（免录屏）';
+      }catch(e){
+        rj.st='err'; rj.msg=e.message||'拉取受限';
+        if(!firstCaptionFallback&&cur.caption) firstCaptionFallback=cur;
+      }
+      renderLinkQueue(rows,'已就绪 '+files.length+' / '+items.length+' 条');
+    }
   }
-  return out;
-}
-function recStep(R){
-  var el=(Date.now()-R.t0)/1000, dt=REC_TICK/1000, smp=recSample(R);
-  var moving=smp.diff!=null&&smp.diff>2.5, still=smp.diff==null||smp.diff<1.2;
-  var loud=smp.rms!=null&&smp.rms>0.006, silent=smp.rms==null||smp.rms<0.003;
-  if(moving||loud){ R.act+=dt; if(R.since==null) R.since=el; }
-  if(R.tkCur>0.3&&R.since==null) R.since=el;
-  R.quiet=(R.since!=null&&still&&silent)?R.quiet+dt:0;
-  var why=recEndCheck({el:el,act:R.act,since:R.since,quiet:R.quiet,hint:R.hint,tkDur:R.dur,tkCur:R.cur,tkEnded:R.tkEnded,hasAudio:R.hasAudio,max:R.hint?Math.max(REC_MAX,R.hint+10):REC_MAX});
-  var p=R.p, tip;
-  if(p.plat.k==='tiktok'&&R.dur) tip='播放 '+fmtTs(R.cur)+' / '+fmtTs(R.dur)+'，播完自动结束';
-  else if(R.since==null) tip=p.plat.k==='tiktok'?'视频没有自动播放的话，请点一下播放器':'请点一下播放器开始播放（打开声音），播完会自动结束，不用守着';
-  else if(R.hint) tip='已播 '+fmtTs(el-R.since)+' / 预计 '+fmtTs(R.hint)+'，播完自动结束';
-  else tip='已播 '+fmtTs(el-R.since)+'，识别到视频播完（画面停住且无声）会自动结束';
-  lkStatus('<span class="rec-dot"></span>录制中 '+fmtTs(el)+' · '+tip+(R.hasAudio?'':'<br><b>没有录到声音</b>：共享时没打开“共享标签页音频”，口播无法转写；结束判断只看画面'),'run');
-  if(why){ R.why=why; stopRec(false); }
-}
-async function startRec(){
-  var p=LK.p; if(!p||LK.rec) return;
-  if(!recSupported()){ lkStatus('当前浏览器不支持页内录制，请用电脑版 Chrome 或 Edge 打开本页；或在 App 里保存视频后拖进上方区域。','err'); return; }
-  var stream;
-  try{
-    stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:true,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',systemAudio:'include'});
-  }catch(e){
-    lkStatus(e&&e.name==='NotAllowedError'?'已取消共享，或页面不允许录制。再点一次「录制并完整诊断」，在弹窗里选 <b>此标签页</b>。':'无法开始录制：'+esc(e&&e.message||e),'err'); return;
+
+  if(files.length===1){
+    renderLinkQueue(rows,'解析完成，正在自动进行完整视频诊断…');
+    if(files[0]._linkTitle&&$('vCaption')) $('vCaption').value=files[0]._linkTitle;
+    handleFile(files[0]);
+  } else if(files.length>=2){
+    renderLinkQueue(rows,'已获取 '+files.length+' 条视频，正在自动进入'+(files.length===2?'双片对比':'批量诊断')+'…');
+    if(typeof muBatch==='function') muBatch(files,{compare:files.length===2});
+    else handleFile(files[0]);
+  } else if(firstCaptionFallback){
+    renderLinkQueue(rows,'未拉取到视频流，已自动使用分享文案完成初检（配置解析服务即可全自动免录屏）');
+    captionCheck(firstCaptionFallback);
   }
-  var vt=stream.getVideoTracks()[0], hasAudio=stream.getAudioTracks().length>0, cropped=false;
-  try{ if(window.CropTarget&&vt&&vt.cropTo){ await vt.cropTo(await window.CropTarget.fromElement($('lkFrame'))); cropped=true; } }catch(x){}
-  var mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].filter(function(t){return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t);})[0]||'';
-  var mr; try{ mr=new MediaRecorder(stream,mt?{mimeType:mt,videoBitsPerSecond:4e6}:undefined); }catch(e){ stream.getTracks().forEach(function(t){t.stop();}); lkStatus('浏览器无法录制：'+esc(e.message),'err'); return; }
-  var lib=(typeof topById==='function')&&topById(p.id);
-  var R=LK.rec={p:p,stream:stream,mr:mr,chunks:[],t0:Date.now(),dur:null,cur:0,tkEnded:false,mime:mt||'video/webm',
-    hasAudio:hasAudio,cropped:cropped,act:0,since:null,quiet:0,hint:lib&&lib.d?+lib.d:null,why:''};
-  R.probe=recProbe(R);
-  mr.ondataavailable=function(ev){ if(ev.data&&ev.data.size) R.chunks.push(ev.data); };
-  mr.onstop=function(){ finishRec(R); };
-  if(vt) vt.addEventListener('ended',function(){ if(!R.why) R.why='track'; stopRec(false); });
-  mr.start(1000);
-  $('btnRec').classList.add('hidden'); $('btnRecStop').classList.remove('hidden');
-  if(p.plat.k==='tiktok'){ tkSend('seekTo',0); tkSend('unMute'); tkSend('play'); }
-  R.timer=setInterval(function(){ recStep(R); },REC_TICK);
-}
-function stopRec(discard){
-  var R=LK.rec; if(!R) return;
-  R.discard=!!discard; clearInterval(R.timer);
-  if(R.p.plat.k==='tiktok') tkSend('pause');
-  try{ if(R.mr.state!=='inactive') R.mr.stop(); else finishRec(R); }catch(x){ finishRec(R); }
-  R.stream.getTracks().forEach(function(t){ try{t.stop();}catch(x){} });
-  var P=R.probe; if(P){ try{P.v.srcObject=null;}catch(x){} try{P.ac&&P.ac.close();}catch(x){} }
-}
-function finishRec(R){
-  if(R.done) return; R.done=true;
-  if(LK.rec===R) LK.rec=null;
-  var b1=$('btnRec'), b2=$('btnRecStop'); if(b1) b1.classList.remove('hidden'); if(b2) b2.classList.add('hidden');
-  if(R.discard) return;
-  var blob=new Blob(R.chunks,{type:R.mime.split(';')[0]});
-  if(blob.size<20000||(Date.now()-R.t0)<2500){ lkStatus('录到的内容太短。请重新录制，并确认视频在播放。','err'); return; }
-  var p=R.p, ext=/mp4/.test(R.mime)?'mp4':'webm';
-  var f=new File([blob],p.plat.k+'_'+p.id+'.'+ext,{type:blob.type});
-  lkStatus('录制完成（'+(blob.size/1048576).toFixed(1)+' MB'+(R.why?'，结束原因：'+(REC_WHY[R.why]||R.why):'')+'），正在分析，结果见下方报告。','ok');
-  handleFile(f,{src:{platform:p.plat.k,id:p.id,url:p.url,rec:true},name:p.caption?p.caption.slice(0,40):p.plat.n+' '+p.id,caption:p.caption});
 }
 
-/* ---------- 诊断包（高级，兼容以前生成的包） ---------- */
-$('vPack').addEventListener('change',function(e){
-  var f=e.target.files&&e.target.files[0]; if(!f) return;
-  var rd=new FileReader();
-  rd.onload=function(){ try{ importPack(JSON.parse(rd.result)); }catch(x){ $('packMsg').textContent='无法读取：'+x.message; } e.target.value=''; };
-  rd.readAsText(f);
+$('btnLink').addEventListener('click',function(){ runLinkResolve(); });
+$('vLink').addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){ e.preventDefault(); runLinkResolve(); }
 });
 
-function importPack(P){
-  if(!P||P.kind!=='tts-video-check-pack'||!P.meta) throw new Error('不是本工具的诊断包');
-  if(!isFinite(+P.meta.dur)||+P.meta.dur<=0) throw new Error('诊断包缺少视频时长');
-  P.meta={dur:+P.meta.dur,w:(+P.meta.w)|0,h:(+P.meta.h)|0,ratio:esc(String(P.meta.ratio||'—'))};
-  if(P.motion&&!(isFinite(+P.motion.motionSec)&&Array.isArray(P.motion.cuts)&&Array.isArray(P.motion.samples))) P.motion=null;
-  if(P.source){ P.source={platform:String(P.source.platform||''),id:String(P.source.id||'').replace(/[^\w-]/g,''),url:/^https?:\/\//.test(P.source.url||'')?String(P.source.url):''}; }
-  resetState(true);
-  if(P.market&&$('vMarket').querySelector('option[value="'+P.market+'"]')){
-    syncMarketUI(P.market);
-  }
-  var src=P.source||{}, pn=src.platform==='douyin'?'抖音':src.platform==='tiktok'?'TikTok':'链接';
-  A={name:pn+' 链接 · '+(src.id||''),meta:P.meta,motion:P.motion||null,audio:P.audio||null,keyframes:P.keyframes||[],fromLink:src};
-  $('vName').value=P.name||A.name;
-  $('vText').value=P.text||'';
-  if(P.asrAuto&&P.text) A.asr=P.text;
-  // 发布文案里 @账号 是站内提及，不是站外导流，去掉以免误报
-  $('vOcr').value=String(P.ocr||'').split('\n').map(function(l){return /^— \[发布文案\]/.test(l)?l.replace(/(^|\s)@[^\s#@]+(?:\s+[A-Z][a-z]+)*/g,'$1').replace(/\s{2,}/g,' ').trim():l;}).join('\n');
-  $('vPdp').value='';
-  showAna(false); pipeInit();
-  var m=A.meta;
-  pipeSet('meta','ok',m.dur.toFixed(1)+' s · '+m.w+'×'+m.h+' · '+m.ratio+'（来自'+pn+'原视频）');
-  if(A.motion){
-    var mo=A.motion;
-    pipeSet('frames','ok','真实动态 '+mo.motionSec.toFixed(1)+' s · 微动 '+mo.microSec.toFixed(1)+' s · 静止 '+mo.staticSec.toFixed(1)+' s · 切换 '+mo.cuts.length+' 次');
-    $('frames').innerHTML=A.keyframes.map(function(k){return '<figure data-t="'+(+k.t).toFixed(2)+'"><img alt="关键帧 '+fmtTs(k.t)+'" src="'+esc(k.url)+'"><figcaption>'+fmtTs(k.t)+'</figcaption></figure>';}).join('');
-    $('frameWrap').classList.remove('hidden'); drawTimeline();
-  } else pipeSet('frames','skip','诊断包里没有画面数据');
-  if(A.audio) pipeSet('audio','ok',A.audio.has?(A.audio.speech?'有声音，起伏像人声':'有声音，起伏平稳，疑似纯音乐'):'没有检测到声音');
-  else pipeSet('audio','skip','诊断包里没有音轨数据');
-  pipeSet('asr',P.text?'ok':'skip',esc(P.asrNote||(P.text?'已转写':'未转写到口播，可在下方粘贴')));
-  pipeSet('ocr','skip','未做画面文字识别；已把发布文案放入“画面文字”');
-  inferAll(); setFacts();
-  $('dropMeta').textContent='已导入诊断包 · '+pn+' '+(src.id||'');
-  $('packMsg').textContent='已导入：'+(P.name||'')+'（'+(P.created||'')+'）';
-  var sec=$('anaSec'); if(sec.scrollIntoView) sec.scrollIntoView({behavior:'smooth',block:'start'});
-  run(true);
-}
-$('btnReset').addEventListener('click',function(){ stopRec(true); LK.p=null; $('vLink').value=''; $('linkOut').classList.add('hidden'); $('linkOut').innerHTML=''; $('packMsg').textContent=''; });
-window.ttsCheck={importPack:importPack,parseShare:parseShare,recEndCheck:recEndCheck,topMatch:function(o){return topMatch(o);},topLast:function(){return lastTop;},topLib:function(){return typeof TOP_LIB!=='undefined'?TOP_LIB:null;},topStale:function(d){return topStaleDays(d);},state:function(){return {score:lastScore,bench:lastBench,md:toMd(),findings:lastFindings.map(function(f){return {key:f.key,lv:f.lv,on:f.on};})};}};
-
+/* ---------- 导入诊断包 .json ---------- */
+if($('vPack')) $('vPack').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var j=JSON.parse(r.result);
+      resetState(true);
+      A={name:j.name||f.name,meta:j.meta||null,motion:j.motion||null,audio:j.audio||null,asr:j.text||''};
+      showAna(false); pipeInit();
+      STEPS.forEach(function(s){pipeSet(s.k,'ok','来自导入的诊断包');});
+      if(j.market) syncMarketUI(j.market);
+      if(j.name) $('vName').value=j.name;
+      if(j.text) $('vText').value=j.text;
+      if(j.ocr) $('vOcr').value=j.ocr;
+      if(j.caption&&$('vCaption')) $('vCaption').value=j.caption;
+      if(j.pdpInfo&&$('vPdpInfo')) $('vPdpInfo').value=j.pdpInfo;
+      if(j.notes) $('vNotes').value=j.notes;
+      inferAll(); setFacts(); run(false);
+      if($('packMsg')) $('packMsg').textContent='已导入：'+f.name;
+    }catch(err){
+      if($('packMsg')) $('packMsg').textContent='导入失败：JSON 格式不正确';
+    }
+  };
+  r.readAsText(f);
+});
 
 /* ================= HUD：KPI / 时钟 / 点阵地球 ================= */
 (function(){
